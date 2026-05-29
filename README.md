@@ -186,6 +186,15 @@ Base path: `/api/applications`
 
 ## Deployment Notes
 
+Current production deployment:
+
+| Service | URL |
+| --- | --- |
+| Frontend | `https://internship-tracker-kavay.netlify.app` |
+| Backend API | `https://backend-production-955fb.up.railway.app/api` |
+| Health Check | `https://backend-production-955fb.up.railway.app/api/health` |
+| GitHub Repository | `https://github.com/Kavaykhurana/internship-tracker` |
+
 ### Database on Supabase
 
 1. Create a Supabase project.
@@ -227,13 +236,29 @@ VITE_API_URL=https://your-backend-domain.com/api
 
 ## Screenshots
 
-Add production screenshots here after deployment:
+### Dashboard
+
+![Internship Tracker dashboard](docs/screenshots/dashboard.png)
+
+Additional screenshot slots:
 
 - Login page
-- Dashboard page
 - Applications list
 - Add/Edit application modal
 - Mobile responsive view
+
+## Verification
+
+The deployed app was smoke-tested against the production Netlify frontend, Railway backend, and Supabase database. The verification covered:
+
+- Registration and login
+- Protected dashboard routing
+- Dashboard stats loading
+- Application create, edit, and delete
+- Search and status filtering
+- Toast notifications
+- Dark mode toggle
+- Logout and login with an existing account
 
 ## Quality Checklist
 
