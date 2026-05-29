@@ -3,6 +3,7 @@ import ApplicationCard from '../components/ApplicationCard';
 import ApplicationForm from '../components/ApplicationForm';
 import SearchFilter from '../components/SearchFilter';
 import useApplications from '../hooks/useApplications';
+import { useToast } from '../context/ToastContext';
 
 const Applications = () => {
   const {
@@ -19,18 +20,14 @@ const Applications = () => {
   const [showForm, setShowForm] = useState(false);
   const [editingApp, setEditingApp] = useState(null);
   const [formLoading, setFormLoading] = useState(false);
-  const [toast, setToast] = useState(null);
   const [deleteConfirm, setDeleteConfirm] = useState(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
   const debounceRef = useRef(null);
-
-  const showToast = (message, type = 'success') => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 3000);
-  };
+  const { showToast } = useToast();
 
   const loadApps = useCallback(() => {
     const params = {};
-    if (search.trim()) params.search = search;
+    if (search.trim()) params.search = search.trim();
     if (status) params.status = status;
     fetchApplications(params);
   }, [search, status, fetchApplications]);
@@ -42,10 +39,6 @@ const Applications = () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
   }, [loadApps]);
-
-  useEffect(() => {
-    loadApps();
-  }, []);
 
   const handleAdd = () => {
     setEditingApp(null);
@@ -78,23 +71,20 @@ const Applications = () => {
 
   const handleDeleteConfirm = async () => {
     if (!deleteConfirm) return;
+    setDeleteLoading(true);
     try {
       await deleteApplication(deleteConfirm.id);
       showToast('Application deleted.');
       setDeleteConfirm(null);
     } catch (err) {
       showToast(err.response?.data?.message || 'Failed to delete.', 'error');
+    } finally {
+      setDeleteLoading(false);
     }
   };
 
   return (
     <div className="page">
-      {toast && (
-        <div className={`toast toast-${toast.type}`}>
-          {toast.message}
-        </div>
-      )}
-
       <div className="page-header">
         <div>
           <h1>Applications</h1>
@@ -168,7 +158,8 @@ const Applications = () => {
                 <button onClick={() => setDeleteConfirm(null)} className="btn btn-outline">
                   Cancel
                 </button>
-                <button onClick={handleDeleteConfirm} className="btn btn-delete">
+                <button onClick={handleDeleteConfirm} className="btn btn-delete" disabled={deleteLoading}>
+                  {deleteLoading ? <span className="spinner-sm spinner-danger" /> : null}
                   Delete
                 </button>
               </div>

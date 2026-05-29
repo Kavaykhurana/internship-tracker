@@ -1,5 +1,13 @@
 const { pool } = require('../config/db');
 
+const validStatuses = ['Applied', 'OA', 'Interview', 'Rejected', 'Offer'];
+
+const isValidDate = (dateValue) => {
+  if (!dateValue) return false;
+  const date = new Date(dateValue);
+  return !Number.isNaN(date.getTime());
+};
+
 const getApplications = async (req, res, next) => {
   try {
     const userId = req.user.id;
@@ -16,6 +24,9 @@ const getApplications = async (req, res, next) => {
     }
 
     if (status) {
+      if (!validStatuses.includes(status)) {
+        return res.status(400).json({ success: false, message: 'Invalid application status.' });
+      }
       query += ` AND status = $${paramIndex}`;
       params.push(status);
     }
@@ -34,34 +45,22 @@ const getStats = async (req, res, next) => {
   try {
     const userId = req.user.id;
 
-    const total = await pool.query(
-      'SELECT COUNT(*)::int as count FROM applications WHERE user_id = $1',
+    const result = await pool.query(
+      `SELECT
+        COUNT(*)::int AS total,
+        COUNT(*) FILTER (WHERE status = 'Offer')::int AS offers,
+        COUNT(*) FILTER (WHERE status = 'Interview')::int AS interviews,
+        COUNT(*) FILTER (WHERE status = 'Rejected')::int AS rejections
+      FROM applications
+      WHERE user_id = $1`,
       [userId]
     );
 
-    const offers = await pool.query(
-      'SELECT COUNT(*)::int as count FROM applications WHERE user_id = $1 AND status = $2',
-      [userId, 'Offer']
-    );
-
-    const interviews = await pool.query(
-      'SELECT COUNT(*)::int as count FROM applications WHERE user_id = $1 AND status = $2',
-      [userId, 'Interview']
-    );
-
-    const rejections = await pool.query(
-      'SELECT COUNT(*)::int as count FROM applications WHERE user_id = $1 AND status = $2',
-      [userId, 'Rejected']
-    );
+    const stats = result.rows[0];
 
     res.json({
       success: true,
-      data: {
-        total: total.rows[0].count,
-        offers: offers.rows[0].count,
-        interviews: interviews.rows[0].count,
-        rejections: rejections.rows[0].count,
-      },
+      data: stats,
     });
   } catch (error) {
     next(error);
@@ -78,12 +77,15 @@ const createApplication = async (req, res, next) => {
     if (!role || !role.trim()) {
       return res.status(400).json({ success: false, message: 'Role is required.' });
     }
-    if (!application_date) {
+    if (!isValidDate(application_date)) {
       return res.status(400).json({ success: false, message: 'Application date is required.' });
     }
 
-    const validStatuses = ['Applied', 'OA', 'Interview', 'Rejected', 'Offer'];
-    const appStatus = status && validStatuses.includes(status) ? status : 'Applied';
+    if (status && !validStatuses.includes(status)) {
+      return res.status(400).json({ success: false, message: 'Invalid application status.' });
+    }
+
+    const appStatus = status || 'Applied';
 
     const result = await pool.query(
       'INSERT INTO applications (company, role, status, application_date, notes, user_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *',
@@ -117,15 +119,25 @@ const updateApplication = async (req, res, next) => {
     const updatedRole = role !== undefined ? role.trim() : current.role;
     const updatedDate = application_date !== undefined ? application_date : current.application_date;
 
-    const validStatuses = ['Applied', 'OA', 'Interview', 'Rejected', 'Offer'];
-    const updatedStatus = status !== undefined && validStatuses.includes(status)
-      ? status
-      : current.status;
+    if (!updatedCompany) {
+      return res.status(400).json({ success: false, message: 'Company name is required.' });
+    }
+    if (!updatedRole) {
+      return res.status(400).json({ success: false, message: 'Role is required.' });
+    }
+    if (!isValidDate(updatedDate)) {
+      return res.status(400).json({ success: false, message: 'Application date is required.' });
+    }
+    if (status !== undefined && !validStatuses.includes(status)) {
+      return res.status(400).json({ success: false, message: 'Invalid application status.' });
+    }
+
+    const updatedStatus = status !== undefined ? status : current.status;
     const updatedNotes = notes !== undefined ? notes : current.notes;
 
     const result = await pool.query(
-      'UPDATE applications SET company = $1, role = $2, status = $3, application_date = $4, notes = $5 WHERE id = $6 RETURNING *',
-      [updatedCompany, updatedRole, updatedStatus, updatedDate, updatedNotes, id]
+      'UPDATE applications SET company = $1, role = $2, status = $3, application_date = $4, notes = $5 WHERE id = $6 AND user_id = $7 RETURNING *',
+      [updatedCompany, updatedRole, updatedStatus, updatedDate, updatedNotes, id, userId]
     );
 
     res.json({ success: true, data: result.rows[0] });
@@ -148,10 +160,10 @@ const deleteApplication = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Application not found.' });
     }
 
-    await pool.query('DELETE FROM applications WHERE id = $1', [id]);
+    await pool.query('DELETE FROM applications WHERE id = $1 AND user_id = $2', [id, userId]);
 
     res.json({ success: true, message: 'Application deleted successfully.' });
-    } catch (error) {
+  } catch (error) {
     next(error);
   }
 };

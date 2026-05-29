@@ -631,6 +631,11 @@ input, select, textarea, button {
   animation: spin 0.6s linear infinite;
 }
 
+.spinner-danger {
+  border-color: rgba(220, 38, 38, 0.25);
+  border-top-color: #dc2626;
+}
+
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
@@ -655,6 +660,22 @@ input, select, textarea, button {
 
 .empty-state p {
   margin-bottom: 20px;
+}
+
+.inline-alert {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  border-radius: var(--radius);
+  font-size: 14px;
+  margin-bottom: 20px;
+  padding: 12px 14px;
+}
+
+[data-theme='dark'] .inline-alert {
+  background: #3b1f1f;
+  border-color: #7f1d1d;
+  color: #fca5a5;
 }
 
 /* Modal */
@@ -774,6 +795,8 @@ input, select, textarea, button {
 
   .nav-links {
     gap: 12px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 
   .nav-title {
@@ -787,6 +810,11 @@ input, select, textarea, button {
   .page-header {
     flex-direction: column;
     gap: 12px;
+  }
+
+  .page-header .btn {
+    width: 100%;
+    justify-content: center;
   }
 
   .auth-card {
@@ -805,5 +833,24 @@ input, select, textarea, button {
 
   .main-content {
     padding: 20px 12px;
+  }
+
+  .nav-container {
+    height: auto;
+    min-height: 60px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .nav-right {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: none;
+  }
+
+  .toast {
+    left: 12px;
+    right: 12px;
+    top: 72px;
   }
 }

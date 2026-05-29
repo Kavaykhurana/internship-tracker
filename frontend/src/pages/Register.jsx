@@ -1,26 +1,32 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 
 const Register = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const { register } = useAuth();
+  const { showToast } = useToast();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+    const nextErrors = {};
 
-    if (!name || !email || !password) {
-      setError('All fields are required.');
-      return;
+    if (!name.trim()) nextErrors.name = 'Name is required.';
+    if (!email.trim()) nextErrors.email = 'Email is required.';
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      nextErrors.email = 'Enter a valid email address.';
     }
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters.');
+    if (!password) nextErrors.password = 'Password is required.';
+    if (password && password.length < 6) nextErrors.password = 'Password must be at least 6 characters.';
+
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
       return;
     }
 
@@ -28,10 +34,11 @@ const Register = () => {
     try {
       const res = await register(name, email, password);
       if (res.success) {
+        showToast('Registration successful.');
         navigate('/');
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Registration failed. Please try again.');
+      showToast(err.response?.data?.message || 'Registration failed. Please try again.', 'error');
     } finally {
       setLoading(false);
     }
@@ -45,8 +52,6 @@ const Register = () => {
           <p>Start tracking your internship applications</p>
         </div>
 
-        {error && <div className="toast toast-error">{error}</div>}
-
         <form onSubmit={handleSubmit} className="auth-form">
           <div className="form-group">
             <label htmlFor="name">Name</label>
@@ -56,7 +61,9 @@ const Register = () => {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="John Doe"
+              className={errors.name ? 'input-error' : ''}
             />
+            {errors.name && <span className="field-error">{errors.name}</span>}
           </div>
 
           <div className="form-group">
@@ -67,7 +74,9 @@ const Register = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="your@email.com"
+              className={errors.email ? 'input-error' : ''}
             />
+            {errors.email && <span className="field-error">{errors.email}</span>}
           </div>
 
           <div className="form-group">
@@ -78,7 +87,9 @@ const Register = () => {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Min. 6 characters"
+              className={errors.password ? 'input-error' : ''}
             />
+            {errors.password && <span className="field-error">{errors.password}</span>}
           </div>
 
           <button type="submit" className="btn btn-primary btn-block" disabled={loading}>

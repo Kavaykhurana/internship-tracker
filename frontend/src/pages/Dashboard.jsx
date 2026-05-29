@@ -3,7 +3,7 @@ import StatsCard from '../components/StatsCard';
 import useApplications from '../hooks/useApplications';
 
 const Dashboard = () => {
-  const { stats, fetchStats } = useApplications();
+  const { stats, statsLoading, error, fetchStats } = useApplications();
 
   useEffect(() => {
     fetchStats();
@@ -23,7 +23,9 @@ const Dashboard = () => {
         <p>Overview of your internship journey</p>
       </div>
 
-      {!stats ? (
+      {error && <div className="inline-alert">{error}</div>}
+
+      {statsLoading ? (
         <div className="stats-grid">
           {[1, 2, 3, 4].map((i) => (
             <div key={i} className="stats-card skeleton">

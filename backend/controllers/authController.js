@@ -10,15 +10,23 @@ const generateToken = (user) => {
   );
 };
 
+const isValidEmail = (email) => {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+};
+
 const register = async (req, res, next) => {
   try {
     const { name, email, password } = req.body;
+    const normalizedEmail = email ? email.trim().toLowerCase() : '';
 
     if (!name || !name.trim()) {
       return res.status(400).json({ success: false, message: 'Name is required.' });
     }
-    if (!email || !email.trim()) {
+    if (!normalizedEmail) {
       return res.status(400).json({ success: false, message: 'Email is required.' });
+    }
+    if (!isValidEmail(normalizedEmail)) {
+      return res.status(400).json({ success: false, message: 'Enter a valid email address.' });
     }
     if (!password || password.length < 6) {
       return res.status(400).json({ success: false, message: 'Password must be at least 6 characters.' });
@@ -26,7 +34,7 @@ const register = async (req, res, next) => {
 
     const existing = await pool.query(
       'SELECT id FROM users WHERE email = $1',
-      [email.trim().toLowerCase()]
+      [normalizedEmail]
     );
 
     if (existing.rows.length > 0) {
@@ -37,7 +45,7 @@ const register = async (req, res, next) => {
 
     const result = await pool.query(
       'INSERT INTO users (name, email, password) VALUES ($1, $2, $3) RETURNING id, name, email',
-      [name.trim(), email.trim().toLowerCase(), hashedPassword]
+      [name.trim(), normalizedEmail, hashedPassword]
     );
 
     const user = result.rows[0];
@@ -56,14 +64,18 @@ const register = async (req, res, next) => {
 const login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
+    const normalizedEmail = email ? email.trim().toLowerCase() : '';
 
-    if (!email || !password) {
+    if (!normalizedEmail || !password) {
       return res.status(400).json({ success: false, message: 'Email and password are required.' });
+    }
+    if (!isValidEmail(normalizedEmail)) {
+      return res.status(400).json({ success: false, message: 'Enter a valid email address.' });
     }
 
     const result = await pool.query(
       'SELECT id, name, email, password FROM users WHERE email = $1',
-      [email.trim().toLowerCase()]
+      [normalizedEmail]
     );
 
     if (result.rows.length === 0) {

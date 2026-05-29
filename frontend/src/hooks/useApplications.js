@@ -5,6 +5,7 @@ const useApplications = () => {
   const [applications, setApplications] = useState([]);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [statsLoading, setStatsLoading] = useState(false);
   const [error, setError] = useState(null);
 
   const fetchApplications = useCallback(async (params = {}) => {
@@ -24,44 +25,64 @@ const useApplications = () => {
   }, []);
 
   const fetchStats = useCallback(async () => {
+    setStatsLoading(true);
+    setError(null);
     try {
       const { data } = await api.get('/applications/stats');
       if (data.success) setStats(data.data);
     } catch (err) {
-      console.error('Failed to fetch stats:', err);
+      setError(err.response?.data?.message || 'Failed to fetch stats');
+    } finally {
+      setStatsLoading(false);
     }
   }, []);
 
   const createApplication = async (appData) => {
-    const { data } = await api.post('/applications', appData);
-    if (data.success) {
-      setApplications((prev) => [data.data, ...prev]);
+    try {
+      const { data } = await api.post('/applications', appData);
+      if (data.success) {
+        setApplications((prev) => [data.data, ...prev]);
+      }
+      return data;
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to create application');
+      throw err;
     }
-    return data;
   };
 
   const updateApplication = async (id, appData) => {
-    const { data } = await api.put(`/applications/${id}`, appData);
-    if (data.success) {
-      setApplications((prev) =>
-        prev.map((app) => (app.id === id ? data.data : app))
-      );
+    try {
+      const { data } = await api.put(`/applications/${id}`, appData);
+      if (data.success) {
+        setApplications((prev) =>
+          prev.map((app) => (app.id === id ? data.data : app))
+        );
+      }
+      return data;
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to update application');
+      throw err;
     }
-    return data;
   };
 
   const deleteApplication = async (id) => {
-    const { data } = await api.delete(`/applications/${id}`);
-    if (data.success) {
-      setApplications((prev) => prev.filter((app) => app.id !== id));
+    try {
+      const { data } = await api.delete(`/applications/${id}`);
+      if (data.success) {
+        setApplications((prev) => prev.filter((app) => app.id !== id));
+      }
+      return data;
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to delete application');
+      throw err;
     }
-    return data;
   };
 
   return {
     applications,
     stats,
     loading,
+    statsLoading,
     error,
     fetchApplications,
     fetchStats,

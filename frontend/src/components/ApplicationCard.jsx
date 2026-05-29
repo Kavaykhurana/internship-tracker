@@ -8,7 +8,8 @@ const STATUS_COLORS = {
 
 const ApplicationCard = ({ application, onEdit, onDelete }) => {
   const formatDate = (dateStr) => {
-    const d = new Date(dateStr);
+    const [year, month, day] = dateStr.slice(0, 10).split('-').map(Number);
+    const d = new Date(year, month - 1, day);
     return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
   };
 

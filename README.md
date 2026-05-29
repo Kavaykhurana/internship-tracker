@@ -1,172 +1,45 @@
-# Internship Tracker 📋
+# Internship Tracker
 
-A full-stack web application to track and manage internship applications. Built with React, Node.js, Express, and MySQL.
-
-![Screenshot Placeholder](https://via.placeholder.com/800x400?text=Internship+Tracker+Screenshot)
+Internship Tracker is a full-stack web application for organizing internship applications from first submission through offer or rejection. It includes JWT authentication, user-specific application records, search and status filtering, dashboard metrics, dark mode, responsive layouts, and toast-based feedback for important actions.
 
 ## Tech Stack
 
-**Frontend:**
-- React 18 + Vite
-- React Router v6
-- Axios for API calls
-- Context API for state management
-- Pure CSS with dark mode support
+**Frontend**
+- React 18 with Vite
+- React Router
+- Axios
+- Context API with `useState` and `useEffect`
+- Plain CSS with CSS custom properties
 
-**Backend:**
-- Node.js + Express.js
-- MySQL (via mysql2)
-- JWT authentication (jsonwebtoken)
-- bcryptjs for password hashing
+**Backend**
+- Node.js
+- Express.js
+- PostgreSQL
+- JWT authentication
+- bcrypt password hashing
+
+**Deployment**
+- Supabase PostgreSQL database
+- Railway or Render backend hosting
+- Netlify or Vercel frontend hosting
 
 ## Features
 
-- User registration and login with JWT
-- Dashboard with stats (total, offers, interviews, rejections)
-- CRUD operations for internship applications
-- Search applications by company or role
-- Filter applications by status
-- Status badges with distinct colors
-- Dark mode toggle
-- Toast notifications for all actions
-- Responsive mobile-first design
-- Loading skeletons and spinners
-
-## Setup Instructions
-
-### Prerequisites
-
-- Node.js 18+
-- MySQL 8+
-- npm
-
-### Backend Setup
-
-1. Navigate to the backend directory:
-   ```bash
-   cd backend
-   ```
-
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-3. Create a MySQL database:
-   ```sql
-   CREATE DATABASE internship_tracker;
-   ```
-
-4. Configure environment variables in `backend/.env`:
-   ```env
-   PORT=5000
-   DB_HOST=localhost
-   DB_USER=root
-   DB_PASSWORD=your_db_password
-   DB_NAME=internship_tracker
-   JWT_SECRET=your_jwt_secret_change_in_production
-   JWT_EXPIRES_IN=7d
-   ```
-
-5. Start the server:
-   ```bash
-   npm run dev
-   ```
-
-The server will auto-create the required database tables on startup.
-
-### Frontend Setup
-
-1. Navigate to the frontend directory:
-   ```bash
-   cd frontend
-   ```
-
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-3. Configure environment variables in `frontend/.env`:
-   ```env
-   VITE_API_URL=http://localhost:5000/api
-   ```
-
-4. Start the development server:
-   ```bash
-   npm run dev
-   ```
-
-5. Build for production:
-   ```bash
-   npm run build
-   ```
-
-## Environment Variables
-
-### Backend (`backend/.env`)
-
-| Variable | Description | Default |
-|----------|-------------|---------|
-| PORT | Server port | 5000 |
-| DB_HOST | Database host | localhost |
-| DB_USER | Database user | root |
-| DB_PASSWORD | Database password | - |
-| DB_NAME | Database name | internship_tracker |
-| JWT_SECRET | JWT signing secret | - |
-| JWT_EXPIRES_IN | JWT expiration | 7d |
-
-### Frontend (`frontend/.env`)
-
-| Variable | Description | Default |
-|----------|-------------|---------|
-| VITE_API_URL | Backend API URL | http://localhost:5000/api |
-
-## API Endpoints
-
-### Auth (`/api/auth`)
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | /register | Register a new user |
-| POST | /login | Login user |
-
-### Applications (`/api/applications`) — Protected
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | / | Get user's applications (supports `?search=&status=`) |
-| GET | /stats | Get application stats |
-| POST | / | Create a new application |
-| PUT | /:id | Update an application |
-| DELETE | /:id | Delete an application |
-
-## Deployment
-
-### Frontend (Vercel)
-
-1. Push the frontend directory to GitHub
-2. Connect Vercel to the repository
-3. Set root directory to `frontend`
-4. Set build command: `npm run build`
-5. Set output directory: `dist`
-6. Add `VITE_API_URL` environment variable pointing to your backend URL
-
-### Backend (Render)
-
-1. Push the backend directory to GitHub
-2. Create a new Web Service on Render
-3. Set root directory to `backend`
-4. Set start command: `npm start`
-5. Add environment variables from `.env`
-
-### Database (Supabase / PlanetScale / Render)
-
-Use any MySQL-compatible hosting service. Update the `DB_*` environment variables in your backend deployment.
+- Register and log in with JWT authentication
+- Persist user sessions in `localStorage`
+- Protected dashboard and applications pages
+- Add, edit, delete, search, and filter internship applications
+- User-owned data access only
+- Dashboard stats for total applications, offers, interviews, and rejections
+- Status badges for Applied, OA, Interview, Rejected, and Offer
+- Dark mode preference stored locally
+- Toast notifications for success and error states
+- Loading states for async actions
+- Responsive mobile-first interface
 
 ## Project Structure
 
-```
+```txt
 internship-tracker/
 ├── backend/
 │   ├── controllers/
@@ -180,7 +53,8 @@ internship-tracker/
 │   │   └── applicationRoutes.js
 │   ├── config/
 │   │   └── db.js
-│   ├── .env
+│   ├── .env.example
+│   ├── render.yaml
 │   ├── server.js
 │   └── package.json
 ├── frontend/
@@ -194,23 +68,178 @@ internship-tracker/
 │   │   │   ├── StatsCard.jsx
 │   │   │   ├── SearchFilter.jsx
 │   │   │   └── ProtectedRoute.jsx
+│   │   ├── context/
+│   │   │   ├── AuthContext.jsx
+│   │   │   └── ToastContext.jsx
+│   │   ├── hooks/
+│   │   │   └── useApplications.js
 │   │   ├── pages/
 │   │   │   ├── Login.jsx
 │   │   │   ├── Register.jsx
 │   │   │   ├── Dashboard.jsx
 │   │   │   └── Applications.jsx
-│   │   ├── context/
-│   │   │   └── AuthContext.jsx
-│   │   ├── hooks/
-│   │   │   └── useApplications.js
 │   │   ├── App.jsx
 │   │   ├── main.jsx
 │   │   └── index.css
-│   ├── .env
+│   ├── .env.example
+│   ├── vercel.json
 │   └── package.json
+├── supabase/
+│   └── migrations/
+│       └── 20250529_init.sql
+├── netlify.toml
 └── README.md
 ```
 
-## License
+## Database Schema
 
-MIT
+The application uses PostgreSQL. The migration in `supabase/migrations/20250529_init.sql` creates:
+
+- `users`: account records with bcrypt-hashed passwords
+- `applications`: internship application records linked to a user with `ON DELETE CASCADE`
+- `application_status`: PostgreSQL enum with `Applied`, `OA`, `Interview`, `Rejected`, and `Offer`
+
+## Local Setup
+
+### Prerequisites
+
+- Node.js 18 or newer
+- npm
+- PostgreSQL 14 or newer, or a Supabase PostgreSQL database
+
+### Backend
+
+```bash
+cd backend
+npm install
+cp .env.example .env
+npm run dev
+```
+
+Create a local PostgreSQL database before starting the backend:
+
+```sql
+CREATE DATABASE internship_tracker;
+```
+
+The backend creates the required tables automatically on startup.
+
+### Frontend
+
+```bash
+cd frontend
+npm install
+cp .env.example .env
+npm run dev
+```
+
+The frontend development server runs on Vite. By default, the local API URL is `http://localhost:5000/api`.
+
+## Environment Variables
+
+### Backend
+
+| Variable | Description | Example |
+| --- | --- | --- |
+| `PORT` | API server port | `5000` |
+| `DB_HOST` | PostgreSQL host for local or hosted database connections | `localhost` |
+| `DB_PORT` | PostgreSQL port | `5432` |
+| `DB_USER` | PostgreSQL user | `postgres` |
+| `DB_PASSWORD` | PostgreSQL password | `your_password` |
+| `DB_NAME` | PostgreSQL database name | `internship_tracker` |
+| `DB_SSL` | Use SSL for hosted PostgreSQL connections | `true` |
+| `DATABASE_URL` | Optional full PostgreSQL connection string | `postgresql://...` |
+| `JWT_SECRET` | Secret key used to sign JWTs | `change_this_secret` |
+| `JWT_EXPIRES_IN` | JWT lifetime | `7d` |
+| `CLIENT_URL` | Allowed frontend origin for CORS | `http://localhost:5173` |
+
+### Frontend
+
+| Variable | Description | Example |
+| --- | --- | --- |
+| `VITE_API_URL` | Base URL for backend API requests | `http://localhost:5000/api` |
+
+## REST API Reference
+
+### Auth Routes
+
+Base path: `/api/auth`
+
+| Method | Endpoint | Auth | Description |
+| --- | --- | --- | --- |
+| `POST` | `/register` | No | Register a user and return JWT plus user data |
+| `POST` | `/login` | No | Validate credentials and return JWT plus user data |
+
+### Application Routes
+
+Base path: `/api/applications`
+
+| Method | Endpoint | Auth | Description |
+| --- | --- | --- | --- |
+| `GET` | `/` | Yes | Return the logged-in user's applications |
+| `GET` | `/?search=google` | Yes | Search by company or role |
+| `GET` | `/?status=Interview` | Yes | Filter by application status |
+| `GET` | `/stats` | Yes | Return dashboard counts |
+| `POST` | `/` | Yes | Add a new application |
+| `PUT` | `/:id` | Yes | Update one owned application |
+| `DELETE` | `/:id` | Yes | Delete one owned application |
+
+## Deployment Notes
+
+### Database on Supabase
+
+1. Create a Supabase project.
+2. Run the SQL in `supabase/migrations/20250529_init.sql`.
+3. Copy the hosted PostgreSQL connection details.
+4. Set backend variables for `DATABASE_URL`, `DB_SSL=true`, `JWT_SECRET`, `JWT_EXPIRES_IN`, and `CLIENT_URL`.
+
+### Backend on Railway or Render
+
+The backend reads `PORT` from the environment and starts with:
+
+```bash
+npm start
+```
+
+For Render, `backend/render.yaml` is included. For Railway, deploy the `backend` directory and configure the same backend environment variables.
+
+### Frontend on Netlify or Vercel
+
+Build command:
+
+```bash
+npm run build
+```
+
+Output directory:
+
+```txt
+frontend/dist
+```
+
+Set `VITE_API_URL` to the deployed backend API URL, for example:
+
+```env
+VITE_API_URL=https://your-backend-domain.com/api
+```
+
+`netlify.toml` and `frontend/vercel.json` include SPA routing support.
+
+## Screenshots
+
+Add production screenshots here after deployment:
+
+- Login page
+- Dashboard page
+- Applications list
+- Add/Edit application modal
+- Mobile responsive view
+
+## Quality Checklist
+
+- `npm run build` passes for the frontend
+- Backend supports environment-based configuration
+- JWT middleware protects all application routes
+- Update and delete operations verify ownership
+- No hardcoded deployed URLs are required in source code
+- `.env` files are ignored and `.env.example` files are committed
