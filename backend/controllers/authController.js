@@ -24,23 +24,23 @@ const register = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Password must be at least 6 characters.' });
     }
 
-    const [existing] = await pool.execute(
-      'SELECT id FROM users WHERE email = ?',
+    const existing = await pool.query(
+      'SELECT id FROM users WHERE email = $1',
       [email.trim().toLowerCase()]
     );
 
-    if (existing.length > 0) {
+    if (existing.rows.length > 0) {
       return res.status(409).json({ success: false, message: 'Email already registered.' });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const [result] = await pool.execute(
-      'INSERT INTO users (name, email, password) VALUES (?, ?, ?)',
+    const result = await pool.query(
+      'INSERT INTO users (name, email, password) VALUES ($1, $2, $3) RETURNING id, name, email',
       [name.trim(), email.trim().toLowerCase(), hashedPassword]
     );
 
-    const user = { id: result.insertId, name: name.trim(), email: email.trim().toLowerCase() };
+    const user = result.rows[0];
     const token = generateToken(user);
 
     res.status(201).json({
@@ -61,16 +61,16 @@ const login = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Email and password are required.' });
     }
 
-    const [rows] = await pool.execute(
-      'SELECT id, name, email, password FROM users WHERE email = ?',
+    const result = await pool.query(
+      'SELECT id, name, email, password FROM users WHERE email = $1',
       [email.trim().toLowerCase()]
     );
 
-    if (rows.length === 0) {
+    if (result.rows.length === 0) {
       return res.status(401).json({ success: false, message: 'Invalid email or password.' });
     }
 
-    const user = rows[0];
+    const user = result.rows[0];
     const isMatch = await bcrypt.compare(password, user.password);
 
     if (!isMatch) {

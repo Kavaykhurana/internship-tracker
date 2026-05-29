@@ -1,21 +1,23 @@
-const mysql = require('mysql2/promise');
+const { Pool } = require('pg');
 require('dotenv').config();
 
-const pool = mysql.createPool({
+const pool = new Pool({
   host: process.env.DB_HOST,
+  port: process.env.DB_PORT || 5432,
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0,
+  max: 10,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 10000,
+  ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
 });
 
 const createTables = async () => {
   try {
-    await pool.execute(`
+    await pool.query(`
       CREATE TABLE IF NOT EXISTS users (
-        id INT PRIMARY KEY AUTO_INCREMENT,
+        id SERIAL PRIMARY KEY,
         name VARCHAR(255) NOT NULL,
         email VARCHAR(255) UNIQUE NOT NULL,
         password VARCHAR(255) NOT NULL,
@@ -23,17 +25,24 @@ const createTables = async () => {
       )
     `);
 
-    await pool.execute(`
+    await pool.query(`
+      DO $$ BEGIN
+        CREATE TYPE application_status AS ENUM ('Applied', 'OA', 'Interview', 'Rejected', 'Offer');
+      EXCEPTION
+        WHEN duplicate_object THEN null;
+      END $$;
+    `);
+
+    await pool.query(`
       CREATE TABLE IF NOT EXISTS applications (
-        id INT PRIMARY KEY AUTO_INCREMENT,
+        id SERIAL PRIMARY KEY,
         company VARCHAR(255) NOT NULL,
         role VARCHAR(255) NOT NULL,
-        status ENUM('Applied', 'OA', 'Interview', 'Rejected', 'Offer') DEFAULT 'Applied',
+        status application_status DEFAULT 'Applied',
         application_date DATE NOT NULL,
         notes TEXT,
-        user_id INT NOT NULL,
-        created_at TIMESTAMP DEFAULT NOW(),
-        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        created_at TIMESTAMP DEFAULT NOW()
       )
     `);
 
